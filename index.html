@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trident Cycles Company Ltd - OT System</title>
+
+    <!-- Excel & PDF Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 80%;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #7f8c8d;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        h3 {
+            border-bottom: 2px solid #eaeaea;
+            padding-bottom: 10px;
+            margin-top: 30px;
+            color: #34495e;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        input,
+        select,
+        button {
+            padding: 10px;
+            margin: 4px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 15px;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid #eee;
+            padding: 12px 15px;
+            text-align: center;
+        }
+
+        th {
+            background: #3498db;
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .summary {
+            background: #e8f6f3;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #1abc9c;
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button {
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: 600;
+            border: none;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-view {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-excel {
+            background: #217346;
+            color: white;
+        }
+
+        .btn-pdf {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #95a5a6;
+            font-size: 0.9em;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        /* Tab Navigation Styles */
+        .tab-navigation {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #7f8c8d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            color: #3498db;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .notification.success {
+            background-color: #28a745;
+        }
+
+        .notification.error {
+            background-color: #dc3545;
+        }
+
+        .notification.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Trident Cycles Company Ltd</h1>
+        <h2>Over Time Management System</h2>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-button active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab-button" onclick="switchTab('viewAll')">View All Entries</button>
+        </div>
+
+        <!-- Dashboard Tab Content -->
+        <div id="dashboard-tab" class="tab-content active">
+            <!-- DATA ENTRY -->
+            <h3>Enter OT Details</h3>
+
+            <div class="form-group">
+                <label>Date: </label> <input type="date" id="date" />
+            </div>
+
+            <table id="entryTable">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>2 Hours (Workers)</th>
+                        <th>4 Hours (Workers)</th>
+                        <th>Executive</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="entryTableBody"></tbody>
+            </table>
+
+            <!-- Suggestions for Remarks -->
+            <datalist id="remarksOptions">
+                <option value="Urgent Order">
+                <option value="Machine Breakdown">
+                <option value="Material Shortage">
+                <option value="Absent Coverage">
+                <option value="Power Failure">
+                <option value="Quality Issue">
+                <option value="Management Request">
+                <option value="Section cleaning">
+                <option value="Production Support">
+            </datalist>
+
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <button onclick="addData()" id="submitBtn" class="btn-add">Add All Entries</button>
+                <button onclick="cancelEdit()" id="cancelBtn"
+                    style="display: none; background: #dc3545; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 6px; cursor: pointer; transition: transform 0.2s;">Cancel</button>
+            </div>
+
+            <hr style="margin: 30px 0; border: 0; border-top: 1px dashed #ccc;" />
+
+            <!-- REPORT FILTER -->
+            <h3>View OT Report</h3>
+            <div
+                style="background: #f8f9fa; padding: 15px; border-radius: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <label>From:</label> <input type="date" id="fromDate" />
+                <label>To:</label> <input type="date" id="toDate" />
+                <button onclick="loadReport()" class="btn-view">Filter Report</button>
+                <button onclick="resetFilter()" style="background: #6c757d; color: white;">Reset Filter</button>
+            </div>
+
+            <div class="actions">
+                <button onclick="exportExcel()" class="btn-excel">Export Excel</button>
+                <button onclick="exportPDF()" class="btn-pdf">Export PDF</button>
+                <div style="margin-left: auto; display: flex; align-items: center; gap: 5px;">
+                    <span style="font-size: 0.9em; color: #666;">Import Excel:</span>
+                    <input type="file" id="excelFile" onchange="importExcel(event)"
+                        style="border: 1px dashed #ccc; padding: 5px;" />
+                </div>
+            </div>
+
+            <!-- SUMMARY -->
+            <div class="summary" id="summary"></div>
+
+            <!-- TABLE -->
+            <table id="reportTable">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>OT 2 Hours</th>
+                        <th>OT 4 Hours</th>
+                        <th>Executive</th>
+                        <th>Remarks</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- View All Tab Content -->
+        <div id="viewAll-tab" class="tab-content">
+            <h3>All Overtime Entries</h3>
+
+            <div
+                style="background: #f8f9fa; padding: 15px; border-radius: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;">
+                <label>From:</label> <input type="date" id="viewAllFromDate"
+                    style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+                <label>To:</label> <input type="date" id="viewAllToDate"
+                    style="padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+
+                <label>Dept:</label>
+                <select id="viewAllDeptFilter"
+                    style="padding: 6px; border: 1px solid #ccc; border-radius: 4px; width: 150px;">
+                    <option value="">All Departments</option>
+                    <option value="Cutting">Cutting</option>
+                    <option value="Oven">Oven</option>
+                    <option value="Steel Welding">Steel Welding</option>
+                    <option value="Alloy Welding">Alloy Welding</option>
+                    <option value="Rim">Rim</option>
+                    <option value="Stores">Stores</option>
+                    <option value="Cleaning">Cleaning</option>
+                    <option value="Maintenance">Maintenance</option>
+                </select>
+
+                <button onclick="loadViewAllData()"
+                    style="padding: 6px 12px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">Filter</button>
+                <button onclick="resetViewAllFilter()"
+                    style="padding: 6px 12px; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">Reset</button>
+                <button onclick="exportFilteredPDF()"
+                    style="padding: 6px 12px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-left: auto;">Export
+                    PDF</button>
+            </div>
+
+            <table id="viewAllTable">
+                <thead>
+                    <tr>
+                        <th>Entry Date</th>
+                        <th>Department</th>
+                        <th>2 Hours (Workers)</th>
+                        <th>4 Hours (Workers)</th>
+                        <th>Executive</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="viewAllTableBody">
+                    <tr>
+                        <td colspan="6" class="loading">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            Created by Samantha
+        </div>
+    </div>
+
+    <!-- Notification element -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Local Storage Key
+        const STORAGE_KEY = 'ot_data';
+
+        // Initialize data from localStorage or empty array
+        function getStoredData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? JSON.parse(stored) : [];
+        }
+
+        // Save data to localStorage
+        function saveDataToStorage(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        let data = getStoredData(); // Now populated from localStorage
+        let viewAllData = []; // Data for View All tab
+        let isEditing = false;
+        let editFilter = null; // { dept, from, to }
+
+        const departments = [
+            "Cutting", "Oven", "Steel Welding", "Alloy Welding",
+            "Rim", "Stores", "Cleaning", "Maintenance"
+        ];
+
+        const executivesList = [
+            "Mr.Subash", "Mr.Nusrul", "Mr.Atik", "Mr.Liton",
+            "Mr.Absar", "Mr.Mofis", "Mr.Mohommad", "MS.Thumpa"
+        ];
+
+        // Tab switching function
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show the selected tab and mark its button as active
+            if (tabName === 'dashboard') {
+                document.getElementById('dashboard-tab').classList.add('active');
+                document.querySelectorAll('.tab-button')[0].classList.add('active');
+            } else if (tabName === 'viewAll') {
+                document.getElementById('viewAll-tab').classList.add('active');
+                document.querySelectorAll('.tab-button')[1].classList.add('active');
+                // Load data when switching to View All tab
+                loadViewAllData();
+            }
+        }
+
+        window.onload = function () {
+            document.getElementById('date').valueAsDate = new Date();
+            initEntryTable();
+            loadReport();
+        };
+
+        function initEntryTable() {
+            const tbody = document.getElementById("entryTableBody");
+            tbody.innerHTML = "";
+
+            // Update Table Headers for Entry
+            document.querySelector("#entryTable thead").innerHTML = `
+        <tr>
+          <th style="width: 12%;">Department</th>
+          <th style="width: 10%;">2 Hours (Workers)</th>
+          <th style="width: 10%;">4 Hours (Workers)</th>
+          <th style="width: 12%;">Executive</th>
+          <th style="width: 56%;">Remarks</th>
+        </tr>
+      `;
+
+            departments.forEach(dept => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+          <td style="text-align: left; font-weight: bold; padding-left: 10px;">${dept}</td>
+          <td>
+            <input type="number" class="workers-2hr" min="0" style="width: 80px;" placeholder="0">
+          </td>
+          <td>
+            <input type="number" class="workers-4hr" min="0" style="width: 80px;" placeholder="0">
+          </td>
+          <td>
+            <select class="exec-select" style="width: 100%;">
+              <option value="">Select</option>
+              ${executivesList.map(e => `<option value="${e}">${e}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <input type="text" class="remarks-input" placeholder="Remarks" list="remarksOptions" spellcheck="true" style="width: 100%;">
+          </td>
+        `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function addData() {
+            const dateVal = document.getElementById("date").value;
+            if (!dateVal) {
+                showNotification("Please select a date first.", "error");
+                return;
+            }
+
+            const rows = document.querySelectorAll("#entryTableBody tr");
+            let entries = [];
+
+            let hasData = false;
+
+            rows.forEach((row, index) => {
+                const dept = departments[index];
+                const workers2 = row.querySelector(".workers-2hr").value;
+                const workers4 = row.querySelector(".workers-4hr").value;
+                const exec = row.querySelector(".exec-select").value;
+                const remark = row.querySelector(".remarks-input").value;
+
+                if ((workers2 && Number(workers2) > 0) || (workers4 && Number(workers4) > 0)) {
+                    hasData = true;
+                }
+
+                // Add 2 Hours Entry
+                if (workers2 && Number(workers2) > 0) {
+                    entries.push({
+                        id: Date.now() + Math.random(), // Unique ID for each entry
+                        date: dateVal,
+                        dept: dept,
+                        ot: "2",
+                        workers: workers2,
+                        executives: exec,
+                        remarks: remark
+                    });
+                }
+
+                // Add 4 Hours Entry
+                if (workers4 && Number(workers4) > 0) {
+                    entries.push({
+                        id: Date.now() + Math.random() + 1, // Unique ID for each entry
+                        date: dateVal,
+                        dept: dept,
+                        ot: "4",
+                        workers: workers4,
+                        executives: exec,
+                        remarks: remark
+                    });
+                }
+            });
+
+            if (!hasData && !isEditing) {
+                showNotification("Please enter workers for at least one department.", "error");
+                return;
+            }
+
+            if (isEditing) {
+                // Remove existing entries that match the edit filter
+                data = data.filter(d => {
+                    if (editFilter.dept && d.dept !== editFilter.dept) return true;
+                    if (editFilter.from && d.date < editFilter.from) return true;
+                    if (editFilter.to && d.date > editFilter.to) return true;
+                    return false;
+                });
+
+                // Add new entries
+                data = [...data, ...entries];
+                showNotification("Entries updated successfully!", "success");
+                exitEditMode();
+            } else {
+                // Add new entries
+                data = [...data, ...entries];
+                showNotification("Entries added successfully!", "success");
+            }
+
+            // Save to localStorage
+            saveDataToStorage(data);
+
+            // Clear inputs
+            clearForm();
+
+            // Reload report
+            loadReport();
+        }
+
+        function clearForm() {
+            const rows = document.querySelectorAll("#entryTableBody tr");
+            rows.forEach(r => {
+                r.querySelector(".workers-2hr").value = "";
+                r.querySelector(".workers-4hr").value = "";
+                r.querySelector(".exec-select").value = "";
+                r.querySelector(".remarks-input").value = "";
+            });
+        }
+
+        function cancelEdit() {
+            exitEditMode();
+            clearForm();
+            showNotification("Edit cancelled. Entries remain unchanged.", "error");
+        }
+
+        function exitEditMode() {
+            isEditing = false;
+            editFilter = null;
+            const btn = document.getElementById("submitBtn");
+            btn.innerText = "Add All Entries";
+            btn.style.background = "linear-gradient(135deg, #27ae60, #2ecc71)";
+
+            document.getElementById("cancelBtn").style.display = "none";
+        }
+
+        function loadReport() {
+            const from = document.getElementById("fromDate").value;
+            const to = document.getElementById("toDate").value;
+            const tbody = document.querySelector("#reportTable tbody");
+            const summaryDiv = document.getElementById("summary");
+
+            // Filter data based on date range
+            let filteredData = data;
+            if (from) filteredData = filteredData.filter(d => d.date >= from);
+            if (to) filteredData = filteredData.filter(d => d.date <= to);
+
+            // Update Report Headers
+            document.querySelector("#reportTable thead").innerHTML = `
+          <tr>
+            <th style="width: 15%;">Department</th>
+            <th style="width: 10%;">OT 2 Hours</th>
+            <th style="width: 10%;">OT 4 Hours</th>
+            <th style="width: 15%;">Executive</th>
+            <th style="width: 40%;">Remarks</th>
+            <th style="width: 10%;">Action</th>
+          </tr>
+      `;
+
+            tbody.innerHTML = "";
+
+            let total2hr = 0, total4hr = 0;
+
+            departments.forEach(deptName => {
+                const deptEntries = filteredData.filter(d => d.dept === deptName);
+                if (deptEntries.length === 0) return;
+
+                let sum2 = 0;
+                let sum4 = 0;
+                let execs = new Set();
+                let remarksMap = new Map(); // Date -> Set of Remarks
+
+                deptEntries.forEach(d => {
+                    if (d.ot == "2") sum2 += Number(d.workers);
+                    if (d.ot == "4") sum4 += Number(d.workers);
+                    if (d.executives) execs.add(d.executives);
+                    if (d.remarks && d.remarks.trim() !== "") {
+                        if (!remarksMap.has(d.date)) {
+                            remarksMap.set(d.date, new Set());
+                        }
+                        remarksMap.get(d.date).add(d.remarks);
+                    }
+                });
+
+                total2hr += sum2;
+                total4hr += sum4;
+
+                // Generate nicely formatted remarks HTML
+                let remarksHtmlCell = "";
+                if (remarksMap.size > 0) {
+                    remarksHtmlCell = `<div style="text-align: left; font-size: 0.9em;">`;
+
+                    // Sort dates descending
+                    const sortedDates = Array.from(remarksMap.keys()).sort((a, b) => b.localeCompare(a));
+
+                    sortedDates.forEach(dateKey => {
+                        const remarksSet = remarksMap.get(dateKey);
+                        const combinedRemarks = Array.from(remarksSet).join(", ");
+
+                        remarksHtmlCell += `<div style="margin-bottom: 4px;">
+                                      <span style="font-weight: bold; color: #555; white-space: nowrap;">${dateKey}:</span> 
+                                      ${combinedRemarks}
+                                    </div>`;
+                    });
+                    remarksHtmlCell += `</div>`;
+                }
+
+                tbody.innerHTML += `
+            <tr>
+              <td>${deptName}</td>
+              <td>${sum2 > 0 ? sum2 : '-'}</td>
+              <td>${sum4 > 0 ? sum4 : '-'}</td>
+              <td>${Array.from(execs).join(", ")}</td>
+              <td>${remarksHtmlCell}</td>
+              <td>
+                <button onclick="editRow('${deptName}')" style="background: #ffc107; color: #000; padding: 4px 8px; font-size: 12px;">Edit</button>
+                <button onclick="deleteRow('${deptName}')" style="background: #dc3545; color: #fff; padding: 4px 8px; font-size: 12px; margin-left:5px;">Delete</button>
+              </td>
+            </tr>
+         `;
+            });
+
+            tbody.innerHTML += `
+        <tr style="background-color: #e9f3ff; font-weight: bold;">
+            <td>TOTAL</td>
+             <td>${total2hr}</td>
+             <td>${total4hr}</td>
+             <td></td>
+             <td></td>
+             <td></td>
+        </tr>
+      `;
+
+            const dateMsg = (from && to) ? `${from} to ${to}` : (from ? `From ${from}` : (to ? `Up to ${to}` : "All Dates"));
+
+            summaryDiv.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div>
+                <b>Daily Summary</b> <span style="font-size: 0.9em; color: #666;">(${dateMsg})</span><br>
+                Total 2 Hours OT Workers: <b>${total2hr}</b><br>
+                Total 4 Hours OT Workers: <b>${total4hr}</b>
+            </div>
+        </div>
+      `;
+        }
+
+        function resetFilter() {
+            document.getElementById("fromDate").value = "";
+            document.getElementById("toDate").value = "";
+            loadReport();
+        }
+
+        function deleteRow(deptName) {
+            if (!confirm(`Are you sure you want to delete all entries for ${deptName} in the selected date range?`)) return;
+
+            const from = document.getElementById("fromDate").value;
+            const to = document.getElementById("toDate").value;
+
+            // Filter out entries to delete
+            const originalLength = data.length;
+            data = data.filter(d => {
+                if (d.dept !== deptName) return true;
+                if (from && d.date < from) return true;
+                if (to && d.date > to) return true;
+                return false;
+            });
+
+            if (data.length < originalLength) {
+                saveDataToStorage(data);
+                loadReport();
+                showNotification(`Deleted ${originalLength - data.length} entries for ${deptName}`, "success");
+
+                if (isEditing && editFilter && editFilter.dept === deptName) {
+                    exitEditMode(); // Exit edit if the deleted row was being edited
+                }
+            } else {
+                showNotification("No entries found to delete", "error");
+            }
+        }
+
+        function editRow(deptName) {
+            const from = document.getElementById("fromDate").value;
+            const to = document.getElementById("toDate").value;
+
+            // Filter local data to find what we are editing
+            const targetEntries = data.filter(d => d.dept === deptName);
+
+            if (targetEntries.length === 0) return;
+
+            // Populate Input Area
+            const firstEntry = targetEntries[0]; // Just to get date if range is not set, or first date of range
+
+            // If range is large, editing might be ambiguous. We assume user filters down or accepts updating all displayed.
+            // Set the date input to the first entry's date (or today if mixed? Let's use first entry)
+            document.getElementById("date").value = firstEntry.date;
+
+            // Find row in entry table for this Dept
+            const rows = document.querySelectorAll("#entryTableBody tr");
+            let rowToEdit;
+            departments.forEach((d, idx) => {
+                if (d === deptName) rowToEdit = rows[idx];
+            });
+
+            if (rowToEdit) {
+                // Aggregate values for the form default
+                let sum2 = 0, sum4 = 0, ex = "", rem = "";
+                targetEntries.forEach(t => {
+                    if (t.ot == "2") sum2 += Number(t.workers);
+                    if (t.ot == "4") sum4 += Number(t.workers);
+                    if (t.executives) ex = t.executives;
+                    if (t.remarks) rem = t.remarks;
+                });
+
+                if (sum2 > 0) rowToEdit.querySelector(".workers-2hr").value = sum2;
+                if (sum4 > 0) rowToEdit.querySelector(".workers-4hr").value = sum4;
+                rowToEdit.querySelector(".exec-select").value = ex;
+                rowToEdit.querySelector(".remarks-input").value = rem;
+
+                window.scrollTo(0, 0);
+
+                // Enter Edit Mode
+                isEditing = true;
+                editFilter = { dept: deptName, from: from, to: to };
+
+                const btn = document.getElementById("submitBtn");
+                btn.innerText = "Update Entries";
+                btn.style.background = "#ff9800"; // Orange to indicate change
+
+                document.getElementById("cancelBtn").style.display = "inline-block";
+
+                showNotification(`Editing mode: ${deptName}. Make changes and click 'Update Entries' to save.`, "success");
+            }
+        }
+
+        /* EXPORT EXCEL */
+        function exportExcel() {
+            const from = document.getElementById("fromDate").value;
+            const to = document.getElementById("toDate").value;
+
+            // Filter Data
+            const filtered = data.filter((d) => (!from || d.date >= from) && (!to || d.date <= to));
+
+            // Group by Date + Dept
+            const grouped = {};
+
+            filtered.forEach(d => {
+                const key = `${d.date}_${d.dept}`;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        date: d.date,
+                        department: d.dept,
+                        ot2: 0,
+                        ot4: 0,
+                        executives: new Set(),
+                        remarks: new Set()
+                    };
+                }
+
+                if (d.ot == "2") grouped[key].ot2 += Number(d.workers);
+                if (d.ot == "4") grouped[key].ot4 += Number(d.workers);
+                if (d.executives) grouped[key].executives.add(d.executives);
+                if (d.remarks) grouped[key].remarks.add(d.remarks);
+            });
+
+            // Convert to exportable array
+            const exportData = Object.values(grouped).map(g => ({
+                "Date": g.date,
+                "Department": g.department,
+                "OT 2 Hours": g.ot2 || "",
+                "OT 4 Hours": g.ot4 || "",
+                "Executive": Array.from(g.executives).join(", "),
+                "Remarks": Array.from(g.remarks).join(", ")
+            }));
+
+            // Sort by Date then Department index
+            exportData.sort((a, b) => {
+                if (a.Date !== b.Date) return a.Date > b.Date ? 1 : -1;
+                return departments.indexOf(a.Department) - departments.indexOf(b.Department);
+            });
+
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "OT Report");
+            XLSX.writeFile(wb, "OT_Report.xlsx");
+        }
+
+        /* IMPORT EXCEL */
+        function importExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const dataBuffer = new Uint8Array(e.target.result);
+                    // Parse with cellDates: true to get Date objects for date cells
+                    const workbook = XLSX.read(dataBuffer, { type: 'array', cellDates: true });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    // raw: false attempts to format the cell according to Excel format, 
+                    // but we really just want the date object if cellDates is true.
+                    // Let's use standard JSON conversion.
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+
+                    let newData = [];
+                    let count = 0;
+
+                    jsonData.forEach(row => {
+                        let date = row["Date"] || row["date"];
+
+                        // Handle Excel Date Objects
+                        if (date instanceof Date) {
+                            // Convert to YYYY-MM-DD using local time components to avoid timezone shifts
+                            const year = date.getFullYear();
+                            const month = String(date.getMonth() + 1).padStart(2, '0');
+                            const day = String(date.getDate()).padStart(2, '0');
+                            date = `${year}-${month}-${day}`;
+                        }
+
+                        const dept = row["Department"] || row["department"];
+                        // Handle multiple column name possibilities
+                        const ot2 = row["OT 2 Hours"] || row["ot_2_hours"] || row["2 Hours"] || row["2hr"];
+                        const ot4 = row["OT 4 Hours"] || row["ot_4_hours"] || row["4 Hours"] || row["4hr"];
+                        const exec = row["Executive"] || row["executive"] || "";
+                        const remark = row["Remarks"] || row["remarks"] || "";
+
+                        if (!date || !dept) return;
+
+                        if (ot2 && Number(ot2) > 0) {
+                            newData.push({
+                                id: Date.now() + Math.random() + count,
+                                date: date,
+                                dept: dept,
+                                ot: "2",
+                                workers: ot2,
+                                executives: exec,
+                                remarks: remark
+                            });
+                            count++;
+                        }
+
+                        if (ot4 && Number(ot4) > 0) {
+                            newData.push({
+                                id: Date.now() + Math.random() + count + 1000,
+                                date: date,
+                                dept: dept,
+                                ot: "4",
+                                workers: ot4,
+                                executives: exec,
+                                remarks: remark
+                            });
+                            count++;
+                        }
+                    });
+
+                    if (count > 0) {
+                        // Add to existing data
+                        data = [...data, ...newData];
+                        saveDataToStorage(data);
+                        showNotification(`Imported ${count} entries successfully!`, "success");
+                        loadReport();
+
+                        // Reset file input
+                        event.target.value = '';
+                    } else {
+                        showNotification("No valid OT records found in Excel.", "error");
+                    }
+                } catch (error) {
+                    console.error("Error importing Excel:", error);
+                    showNotification("Error importing Excel file. Please check the file format.", "error");
+                }
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        /* EXPORT PDF */
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const from = document.getElementById("fromDate").value;
+            const to = document.getElementById("toDate").value;
+
+            // 1. Filter Data
+            const filtered = data.filter((d) => (!from || d.date >= from) && (!to || d.date <= to));
+
+            // 2. Aggregate Data
+            let reportData = [];
+            let total2hr = 0;
+            let total4hr = 0;
+
+            departments.forEach(deptName => {
+                const deptEntries = filtered.filter(d => d.dept === deptName);
+                if (deptEntries.length === 0) return;
+
+                let sum2 = 0;
+                let sum4 = 0;
+                let execs = new Set();
+                let remarksMap = new Map(); // Date -> Set
+
+                deptEntries.forEach(d => {
+                    if (d.ot == "2") sum2 += Number(d.workers);
+                    if (d.ot == "4") sum4 += Number(d.workers);
+                    if (d.executives) execs.add(d.executives);
+                    if (d.remarks && d.remarks.trim() !== "") {
+                        if (!remarksMap.has(d.date)) {
+                            remarksMap.set(d.date, new Set());
+                        }
+                        remarksMap.get(d.date).add(d.remarks);
+                    }
+                });
+
+                total2hr += sum2;
+                total4hr += sum4;
+
+                // Format Remarks
+                let remarksStr = "";
+                if (remarksMap.size > 0) {
+                    const sortedDates = Array.from(remarksMap.keys()).sort((a, b) => b.localeCompare(a));
+                    remarksStr = sortedDates.map(dateKey => {
+                        const remarksSet = remarksMap.get(dateKey);
+                        // Combine remarks for same date with comma
+                        return `${dateKey}: ${Array.from(remarksSet).join(", ")}`;
+                    }).join("\n"); // Newline for PDF cell
+                }
+
+                reportData.push([
+                    deptName,
+                    sum2 > 0 ? sum2 : '-',
+                    sum4 > 0 ? sum4 : '-',
+                    Array.from(execs).join(", "),
+                    remarksStr
+                ]);
+            });
+
+            // 3. Add Header Info
+            doc.setFontSize(16);
+            doc.text("Trident Cycles Company Ltd", 105, 15, { align: "center" });
+            doc.setFontSize(12);
+            doc.text("Over Time Report", 105, 22, { align: "center" });
+
+            const dateMsg = (from && to) ? `${from} to ${to}` : (from ? `From ${from}` : (to ? `Up to ${to}` : "All Dates"));
+            doc.setFontSize(10);
+            doc.text(`Daily Summary: ${dateMsg}`, 14, 30);
+            doc.text(`Total 2 Hours OT Workers: ${total2hr}`, 14, 35);
+            doc.text(`Total 4 Hours OT Workers: ${total4hr}`, 14, 40);
+
+            // 4. Generate Table
+            doc.autoTable({
+                startY: 45,
+                head: [['Department', 'OT 2 Hours', 'OT 4 Hours', 'Executive', 'Remarks']],
+                body: reportData,
+                foot: [[
+                    'TOTAL',
+                    total2hr,
+                    total4hr,
+                    '',
+                    ''
+                ]],
+                theme: 'grid',
+                headStyles: { fillColor: [0, 123, 255], halign: 'center' },
+                footStyles: { fillColor: [233, 243, 255], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'center' },
+                columnStyles: {
+                    1: { halign: 'center' }, // OT 2 Hours
+                    2: { halign: 'center' }, // OT 4 Hours
+                    3: { halign: 'center' }  // Executive
+                }
+            });
+
+            doc.save("OT_Report.pdf");
+        }
+
+        // View All Tab Functions
+        function loadViewAllData() {
+            try {
+                const from = document.getElementById("viewAllFromDate").value;
+                const to = document.getElementById("viewAllToDate").value;
+                const dept = document.getElementById("viewAllDeptFilter").value;
+
+                const tbody = document.getElementById('viewAllTableBody');
+                tbody.innerHTML = "<tr><td colspan='6' class='loading'>Loading data...</td></tr>";
+
+                // Filter data
+                let filteredData = data;
+                if (from) filteredData = filteredData.filter(d => d.date >= from);
+                if (to) filteredData = filteredData.filter(d => d.date <= to);
+                if (dept) filteredData = filteredData.filter(d => d.dept === dept);
+
+                // Group by date and department for view all
+                const grouped = {};
+                filteredData.forEach(d => {
+                    const key = `${d.date}_${d.dept}`;
+                    if (!grouped[key]) {
+                        grouped[key] = {
+                            date: d.date,
+                            department: d.dept,
+                            workers_2hr: 0,
+                            workers_4hr: 0,
+                            executive: "",
+                            remarks: ""
+                        };
+                    }
+
+                    // Use loose equality (==) to handle both string "2" and number 2
+                    if (d.ot == "2") {
+                        grouped[key].workers_2hr += Number(d.workers || 0);
+                    }
+                    if (d.ot == "4") {
+                        grouped[key].workers_4hr += Number(d.workers || 0);
+                    }
+                    if (d.executives) {
+                        grouped[key].executive = d.executives;
+                    }
+                    if (d.remarks) {
+                        grouped[key].remarks = d.remarks;
+                    }
+                });
+
+                viewAllData = Object.values(grouped);
+                tbody.innerHTML = "";
+
+                if (viewAllData.length === 0) {
+                    tbody.innerHTML = "<tr><td colspan='6' class='loading'>No entries found.</td></tr>";
+                    return;
+                }
+
+                // Sort by Date Descending
+                viewAllData.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                let total2 = 0;
+                let total4 = 0;
+
+                viewAllData.forEach(row => {
+                    if (row.workers_2hr) total2 += Number(row.workers_2hr);
+                    if (row.workers_4hr) total4 += Number(row.workers_4hr);
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+              <td>${row.date}</td>
+              <td style="text-align:left; font-weight:500;">${row.department}</td>
+              <td>${row.workers_2hr > 0 ? row.workers_2hr : '-'}</td>
+              <td>${row.workers_4hr > 0 ? row.workers_4hr : '-'}</td>
+              <td>${row.executive || ''}</td>
+              <td style="text-align:left;">${row.remarks || ''}</td>
+            `;
+                    tbody.appendChild(tr);
+                });
+
+                // Append Total Row
+                const totalTr = document.createElement('tr');
+                totalTr.style.fontWeight = "bold";
+                totalTr.style.background = "#e9f3ff";
+                totalTr.innerHTML = `
+            <td colspan="2" style="text-align:right;">TOTAL</td>
+            <td>${total2}</td>
+            <td>${total4}</td>
+            <td></td>
+            <td></td>
+          `;
+                tbody.appendChild(totalTr);
+            } catch (error) {
+                console.error("Error loading View All data:", error);
+                document.getElementById('viewAllTableBody').innerHTML = `<tr><td colspan='6' style='color:red;'>Error loading data: ${error.message}</td></tr>`;
+            }
+        }
+
+        function resetViewAllFilter() {
+            document.getElementById("viewAllFromDate").value = "";
+            document.getElementById("viewAllToDate").value = "";
+            document.getElementById("viewAllDeptFilter").value = "";
+            loadViewAllData();
+        }
+
+        function exportFilteredPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Header
+            doc.setFontSize(16);
+            doc.text("Trident Cycles Company Ltd", 105, 15, { align: "center" });
+            doc.setFontSize(12);
+            doc.text("Full Entries Report", 105, 22, { align: "center" });
+
+            const from = document.getElementById("viewAllFromDate").value;
+            const to = document.getElementById("viewAllToDate").value;
+            const dept = document.getElementById("viewAllDeptFilter").value;
+
+            let filterMsg = "All entries";
+            if (from || to || dept) {
+                const dates = (from && to) ? `${from} to ${to}` : (from ? `From ${from}` : (to ? `Up to ${to}` : "All Dates"));
+                const dpt = dept ? `Dept: ${dept}` : "All Depts";
+                filterMsg = `${dates} | ${dpt}`;
+            }
+            doc.setFontSize(10);
+            doc.text(filterMsg, 14, 30);
+
+            // Table Data
+            const tableRows = viewAllData.map(row => [
+                row.date,
+                row.department,
+                row.workers_2hr > 0 ? row.workers_2hr : '-',
+                row.workers_4hr > 0 ? row.workers_4hr : '-',
+                row.executive || '',
+                row.remarks || ''
+            ]);
+
+            // Calculate totals
+            let total2 = 0;
+            let total4 = 0;
+            viewAllData.forEach(row => {
+                if (row.workers_2hr) total2 += Number(row.workers_2hr);
+                if (row.workers_4hr) total4 += Number(row.workers_4hr);
+            });
+
+            doc.autoTable({
+                startY: 35,
+                head: [['Date', 'Department', '2 Hr', '4 Hr', 'Executive', 'Remarks']],
+                body: tableRows,
+                foot: [['TOTAL', '', total2, total4, '', '']],
+                theme: 'grid',
+                headStyles: { fillColor: [0, 123, 255], halign: 'center' },
+                footStyles: { fillColor: [233, 243, 255], textColor: [0, 0, 0], fontStyle: 'bold', halign: 'right' },
+                styles: { fontSize: 9 },
+                columnStyles: {
+                    0: { cellWidth: 25 },
+                    1: { cellWidth: 30 },
+                    2: { halign: 'center' },
+                    3: { halign: 'center' },
+                    4: { cellWidth: 25, halign: 'center' },
+                    5: { cellWidth: 'auto' }
+                },
+                didParseCell: function (data) {
+                    if (data.section === 'foot' && data.column.index === 0) {
+                        data.cell.colSpan = 2; // Merge first two cells for "TOTAL" label
+                        data.cell.styles.halign = 'center';
+                    }
+                    if (data.section === 'foot' && data.column.index === 1) {
+                        // Skip second cell as it's merged
+                    }
+                    if (data.section === 'foot' && (data.column.index === 2 || data.column.index === 3)) {
+                        data.cell.styles.halign = 'center';
+                    }
+                }
+            });
+
+            doc.save("Filtered_Entries.pdf");
+        }
+    </script>
+</body>
+
+</html>
